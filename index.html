@@ -9,9 +9,28 @@
 </head>
 <body>
 
-    <h1>ウェブゲーム（仮）</h1>
+    <!-- タイトル画面 -->
+    <div id="titleScreen">
+        <h1>ぷよぷよ風ゲーム</h1>
+        <button id="startButton">ゲームスタート</button>
+    </div>
 
-    <canvas id="gameCanvas"></canvas>
+    <!-- ゲーム画面 -->
+    <div id="gameScreen" style="display: none;">
+        <h1>ぷよぷよ風ゲーム</h1>
+
+        <div class="controls">
+            <button id="pauseButton">ポーズ</button>
+            <button id="resetButton">リセット</button>
+        </div>
+
+        <canvas id="gameCanvas"></canvas>
+    </div>
+    
+    <div id="gameOverScreen" style="display: none;">
+        <h1>GAME OVER</h1>
+        <button id="titleButton">タイトルに戻る</button>
+    </div>
 
     <script src="script.js"></script>
 </body>
