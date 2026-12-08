@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ウェブゲーム（仮）</title>
+    <title>ぷよぷよ風ゲーム</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -24,7 +24,16 @@
             <button id="resetButton">リセット</button>
         </div>
 
+        <p id="score">スコア：0</p>
+
         <canvas id="gameCanvas"></canvas>
+
+         <div id="touchControls">
+            <button id="leftButton">←</button>
+            <button id="downButton">↓</button>
+            <button id="rightButton">→</button>
+            <button id="rotateButton">回転</button>
+         </div>
     </div>
     
     <div id="gameOverScreen" style="display: none;">

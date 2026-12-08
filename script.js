@@ -54,6 +54,14 @@ const puyoPair = {
 let gameStarted = false;
 let gameOver = false;
 let isPaused = false;
+let score = 0;
+
+//スコア表示
+const scoreDisplay = document.getElementById("score");
+
+function updateScore() {
+    scoreDisplay.textContent = "スコア：" + score;
+}
 
 //ゲームオーバーの判定
 const gameOverScreen = document.getElementById("gameOverScreen");
@@ -128,6 +136,8 @@ function initializeGame() {
     gameStarted = true;
     gameOver = false;
     isPaused = false;
+    score = 0;
+    updateScore();
 
     pauseButton.textContent = "ポーズ";
 
@@ -152,20 +162,49 @@ startButton.addEventListener("click", () => {
 
 // 盤面を描画する関数
 function drawBoard() {
-    ctx.strokeStyle = "black";
+    const boardWidth = COLS * CELL_SIZE;
+    const boardHeight = ROWS * CELL_SIZE;
+    const boardTop = BOARD_Y;
+    const boardBottom = BOARD_Y + boardHeight;
 
-    for (let y = HIDDEN_ROWS; y < TOTAL_ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-            ctx.strokeRect(
-                BOARD_X + x * CELL_SIZE,
-                BOARD_Y + (y - HIDDEN_ROWS) * CELL_SIZE,
-                CELL_SIZE,
-                CELL_SIZE
-            );
-        }
+    // 盤面の背景
+    ctx.fillStyle = "#e9f8ff";
+    drawRoundedRect(
+        BOARD_X - 5,
+        boardTop - 5,
+        boardWidth + 10,
+        boardHeight + 10,
+        10
+    );
+
+    // 盤面の枠
+    ctx.strokeStyle = "#8bcde2";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(
+        BOARD_X,
+        boardTop,
+        boardWidth,
+        boardHeight
+    );
+
+    // マス目
+    ctx.strokeStyle = "#c5e5ef";
+    ctx.lineWidth = 1;
+
+    for (let y = 0; y <= ROWS; y++) {
+        ctx.beginPath();
+        ctx.moveTo(BOARD_X, boardTop + y * CELL_SIZE);
+        ctx.lineTo(BOARD_X + boardWidth, boardTop + y * CELL_SIZE);
+        ctx.stroke();
+    }
+
+    for (let x = 0; x <= COLS; x++) {
+        ctx.beginPath();
+        ctx.moveTo(BOARD_X + x * CELL_SIZE, boardTop);
+        ctx.lineTo(BOARD_X + x * CELL_SIZE, boardBottom);
+        ctx.stroke();
     }
 }
-
 // ぷよを描画する関数
 function getSubPosition() {
 
@@ -187,52 +226,121 @@ function getSubPosition() {
 
     return { x: subX, y: subY };
 }
-//ネクストぷよ表示の関数
-function drawPuyo() {
 
+
+// 角丸の四角形を描く関数
+function drawRoundedRect(x, y, width, height, radius) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fill();
+}
+
+// ぷよを描く関数
+function drawPuyoAt(x, y, color) {
+    const centerX = x + CELL_SIZE / 2;
+    const centerY = y + CELL_SIZE / 2;
+    const radius = CELL_SIZE / 2 - 2;
+
+    // グラデーション
+    const gradient = ctx.createRadialGradient(
+        centerX - 5,
+        centerY - 6,
+        2,
+        centerX,
+        centerY,
+        radius
+    );
+
+    gradient.addColorStop(0, "#ffffff");
+    gradient.addColorStop(0.25, color);
+    gradient.addColorStop(1, color);
+
+    // ぷよ本体
+    ctx.beginPath();
+    ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    ctx.fillStyle = gradient;
+    ctx.fill();
+
+    // 外枠
+    ctx.strokeStyle = "rgba(0, 0, 0, 0.15)";
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // 光沢
+    ctx.beginPath();
+    ctx.ellipse(
+        centerX - 4,
+        centerY - 6,
+        4,
+        2.5,
+        -0.5,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fillStyle = "rgba(255, 255, 255, 0.75)";
+    ctx.fill();
+}
+
+//ぷよ表示の関数
+function drawPuyo() {
     const sub = getSubPosition();
 
-    // 1個目のぷよ
+    // 1個目
     if (puyoPair.y >= HIDDEN_ROWS) {
-        ctx.fillStyle = puyoPair.colors[0];
-
-        ctx.fillRect(
+        drawPuyoAt(
             BOARD_X + puyoPair.x * CELL_SIZE,
             BOARD_Y + (puyoPair.y - HIDDEN_ROWS) * CELL_SIZE,
-            CELL_SIZE,
-            CELL_SIZE
+            puyoPair.colors[0]
         );
     }
 
-    // 2個目のぷよ
+    // 2個目
     if (sub.y >= HIDDEN_ROWS) {
-        ctx.fillStyle = puyoPair.colors[1];
-
-        ctx.fillRect(
+        drawPuyoAt(
             BOARD_X + sub.x * CELL_SIZE,
             BOARD_Y + (sub.y - HIDDEN_ROWS) * CELL_SIZE,
-            CELL_SIZE,
-            CELL_SIZE
+            puyoPair.colors[1]
         );
     }
 }
 
 function drawNext() {
-    ctx.fillStyle = "black";
-    ctx.font = "20px sans-serif";
-    ctx.fillText("NEXT", 300, 100);
+    // NEXTのカード
+    ctx.fillStyle = "#ffffff";
+    drawRoundedRect(285, 75, 145, 260, 12);
 
+    ctx.strokeStyle = "#b6e3ef";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // タイトル
+    ctx.fillStyle = "#3284a8";
+    ctx.font = "bold 20px sans-serif";
+    ctx.fillText("NEXT", 325, 108);
+
+    // NEXTぷよ
     for (let i = 0; i < nextPuyos.length; i++) {
         const x = 320;
-        const y = 140 + i * 100;
+        const y = 125 + i * 100;
 
-        // 1個目
-        ctx.fillStyle = nextPuyos[i][0];
-        ctx.fillRect(x, y, CELL_SIZE, CELL_SIZE);
+        drawPuyoAt(x, y, nextPuyos[i][0]);
+        drawPuyoAt(x, y + CELL_SIZE, nextPuyos[i][1]);
+    }
+}
 
-        // 2個目
-        ctx.fillStyle = nextPuyos[i][1];
-        ctx.fillRect(x, y + CELL_SIZE, CELL_SIZE, CELL_SIZE);
+function drawFixedPuyos() {
+    for (let y = HIDDEN_ROWS; y < TOTAL_ROWS; y++) {
+        for (let x = 0; x < COLS; x++) {
+
+            if (board[y][x] !== null) {
+                drawPuyoAt(
+                    BOARD_X + x * CELL_SIZE,
+                    BOARD_Y + (y - HIDDEN_ROWS) * CELL_SIZE,
+                    board[y][x]
+                );
+            }
+        }
     }
 }
 
@@ -257,24 +365,6 @@ function fixPuyo() {
     checkGameOver();
 }
 
-function drawFixedPuyos() {
-    for (let y = HIDDEN_ROWS; y < TOTAL_ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
-
-            if (board[y][x] !== null) {
-                ctx.fillStyle = board[y][x];
-
-                ctx.fillRect(
-                    BOARD_X + x * CELL_SIZE,
-                    BOARD_Y + (y - HIDDEN_ROWS) * CELL_SIZE,
-                    CELL_SIZE,
-                    CELL_SIZE
-                );
-            }
-        }
-    }
-}
-
 // 最初の描画
 draw();
 
@@ -288,55 +378,98 @@ function draw() {
     drawNext();
 }
 
-//ぷよを移動する関数
+// 画面操作ボタンの取得
+const leftButton = document.getElementById("leftButton");
+const rightButton = document.getElementById("rightButton");
+const downButton = document.getElementById("downButton");
+const rotateButton = document.getElementById("rotateButton");
+
+// 画面ボタンの操作
+leftButton.addEventListener("click", () => {
+    if (!gameStarted || gameOver || isPaused) return;
+    moveLeft();
+});
+
+rightButton.addEventListener("click", () => {
+    if (!gameStarted || gameOver || isPaused) return;
+    moveRight();
+});
+
+downButton.addEventListener("click", () => {
+    if (!gameStarted || gameOver || isPaused) return;
+    moveDown();
+});
+
+rotateButton.addEventListener("click", () => {
+    if (!gameStarted || gameOver || isPaused) return;
+    moveUp();
+});
+
+// 矢印キーの取得
+ function moveLeft(){
+    if(canMove(-1, 0)){
+            puyoPair.x--;
+    }
+    draw();
+}
+
+function moveRight(){
+     if(canMove(1, 0)){
+        puyoPair.x++;
+    }
+    draw();
+}
+
+function moveUp() {
+     const oldDirection = puyoPair.direction;
+
+     puyoPair.direction = (puyoPair.direction + 1) % 4;
+
+     const sub = getSubPosition();
+
+     if (
+         sub.x < 0 ||
+         sub.x >= COLS ||
+         sub.y < 0 ||
+         sub.y >= TOTAL_ROWS ||
+         board[sub.y][sub.x] !== null
+        ) {
+           puyoPair.direction = oldDirection;
+        }
+        draw();
+}
+
+function moveDown(){
+     while(canMove(0,1)){
+            puyoPair.y++;
+        }
+
+     fixPuyo();
+     draw();
+}
+
+// 矢印キーの操作
 document.addEventListener("keydown", (event) => {
 
     if (!gameStarted || gameOver || isPaused) {
         return;
     }
 
-    if (event.key === "ArrowLeft") {
-        if (canMove(-1, 0)) {
-            puyoPair.x--;
-        }
+    if(event.key === "ArrowLeft" ){
+        moveLeft()
     }
 
-    if (event.key === "ArrowRight") {
-        if (canMove(1, 0)) {
-            puyoPair.x++;
-        }
+    if(event.key === "ArrowRight" ){
+        moveRight()
     }
 
-    if (event.key === "ArrowUp") {
-        const oldDirection = puyoPair.direction;
-
-        puyoPair.direction = (puyoPair.direction + 1) % 4;
-
-        const sub = getSubPosition();
-
-        if (
-            sub.x < 0 ||
-            sub.x >= COLS ||
-            sub.y < 0 ||
-            sub.y >= TOTAL_ROWS ||
-            board[sub.y][sub.x] !== null
-        ) {
-           puyoPair.direction = oldDirection;
-        }
+    if(event.key === "ArrowUp" ){
+        moveUp()
     }
 
-    if(event.key === "ArrowDown"){
-
-        while(canMove(0,1)){
-            puyoPair.y++;
-        }
-
-        fixPuyo();
-        draw();
+    if(event.key === "ArrowDown" ){
+        moveDown()
     }
-
-    draw();
-
 });
 
 //ぷよの位置把握
@@ -444,6 +577,10 @@ function checkClear() {
             const connected = findConnectedPuyos(x, y);
 
             if (connected.length >= 4) {
+
+                score += connected.length * 10;
+                updateScore();
+
                 for (const p of connected) {
                     board[p.y][p.x] = null;
                 }

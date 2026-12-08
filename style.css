@@ -1,10 +1,132 @@
 
+/* ページ全体 */
 body {
+    margin: 0;
+    padding: 20px 10px;
     text-align: center;
-    background-color: #eeeeee;
+    font-family: sans-serif;
+    color: #31566b;
+
+    background: linear-gradient(
+        135deg,
+        #d9f4ff,
+        #f0fff9,
+        #d9f4ff
+    );
+
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
-canvas {
+/* ゲーム画面 */
+#gameScreen {
+    width: 100%;
+}
+
+/* タイトル */
+h1 {
+    margin: 15px 0;
+    color: #3284a8;
+    text-shadow: 1px 2px 2px #ffffff;
+}
+
+/* スコア */
+#score {
+    display: inline-block;
+    font-size: 24px;
+    font-weight: bold;
+    color: #287a9e;
     background-color: white;
-    border: 2px solid black;
+    border: 2px solid #b6e8f5;
+    border-radius: 14px;
+    padding: 8px 24px;
+    margin: 10px;
+    box-shadow: 0 3px 6px #b5dce8;
+}
+
+/* キャンバス */
+canvas {
+    display: block;
+    width: min(90vw, 450px);
+    height: auto;
+    margin: 15px auto;
+    background-color: #f8fdff;
+    border: 3px solid #9bd8eb;
+    border-radius: 16px;
+    box-shadow: 0 5px 12px #b5dce8;
+    box-sizing: border-box;
+}
+
+/* ポーズ・リセットボタン */
+.controls {
+    margin: 15px;
+}
+
+/* ボタン共通 */
+button {
+    min-height: 45px;
+    padding: 8px 18px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #28718f;
+    background-color: white;
+    border: 2px solid #a8dfee;
+    border-radius: 12px;
+    box-shadow: 0 3px 5px #c2e4ed;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: 0.15s;
+}
+
+button:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 3px #c2e4ed;
+}
+
+/* 操作ボタン */
+#touchControls {
+    display: grid;
+    grid-template-columns: repeat(3, 72px);
+    justify-content: center;
+    gap: 8px;
+    margin: 15px auto;
+}
+
+/* スマホ用操作ボタン */
+#touchControls button {
+    min-height: 55px;
+    font-size: 20px;
+    background-color: #d9f5ed;
+    border-color: #a8e3d1;
+    color: #32856f;
+}
+
+/* 回転ボタン */
+#rotateButton {
+    grid-column: 2;
+}
+
+/* スマホ向け設定 */
+@media (max-width: 600px) {
+    body {
+        padding: 10px 5px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    #score {
+        font-size: 20px;
+    }
+
+    #touchControls {
+        grid-template-columns: repeat(3, minmax(64px, 22vw));
+        gap: 8px;
+    }
+
+    #touchControls button {
+        min-height: 60px;
+        font-size: 22px;
+    }
 }
