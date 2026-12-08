@@ -2,6 +2,62 @@
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
 
+
+// 効果音の設定
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+// 単音を鳴らす関数
+function playTone(frequency, duration, type = "sine", volume = 0.12, delay = 0) {
+    const oscillator = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    const startTime = audioCtx.currentTime + delay;
+
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(frequency, startTime);
+
+    gain.gain.setValueAtTime(volume, startTime);
+    gain.gain.exponentialRampToValueAtTime(
+        0.001,
+        startTime + duration
+    );
+
+    oscillator.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    oscillator.start(startTime);
+    oscillator.stop(startTime + duration);
+}
+
+// 左右移動
+function seMove() {
+    playTone(450, 0.06, "sine", 0.07);
+}
+
+// 回転
+function seRotate() {
+    playTone(750, 0.08, "sine", 0.09);
+}
+
+// ぷよ設置
+function seFix() {
+    playTone(220, 0.12, "triangle", 0.13);
+}
+
+// ぷよ消去
+function seClear() {
+    playTone(600, 0.12, "sine", 0.12);
+    playTone(850, 0.15, "sine", 0.10, 0.08);
+    playTone(1100, 0.18, "sine", 0.08, 0.16);
+}
+
+// ゲームオーバー
+function seGameOver() {
+    playTone(400, 0.2, "triangle", 0.12);
+    playTone(300, 0.25, "triangle", 0.12, 0.2);
+    playTone(180, 0.4, "triangle", 0.12, 0.45);
+}
+
 canvas.width = 450;
 canvas.height = 500;
 
@@ -76,6 +132,8 @@ function checkGameOver() {
         board[sub.y][sub.x] !== null
     ) {
         gameOver = true;
+
+        seGameOver();
 
         gameScreen.style.display = "none";
         gameOverScreen.style.display = "block";
@@ -153,6 +211,10 @@ resetButton.addEventListener("click", () => {
 
 //スタート処理
 startButton.addEventListener("click", () => {
+    if(audioCtx.state === "suspended"){
+        audioCtx.resume();
+    }
+    
     initializeGame();
 
     titleScreen.style.display = "none";
@@ -345,6 +407,8 @@ function drawFixedPuyos() {
 }
 
 function fixPuyo() {
+    seFix();
+
     const sub = getSubPosition();
 
     board[puyoPair.y][puyoPair.x] = puyoPair.colors[0];
@@ -355,11 +419,8 @@ function fixPuyo() {
     puyoPair.x = 2;
     puyoPair.y = 2;
     puyoPair.direction = 0;
-   
-    // ネクスト1組目を操作中のぷよにする
-    puyoPair.colors = nextPuyos.shift();
 
-    // 新しいネクストを追加
+    puyoPair.colors = nextPuyos.shift();
     nextPuyos.push(createRandomPair());
 
     checkGameOver();
@@ -406,37 +467,42 @@ rotateButton.addEventListener("click", () => {
 });
 
 // 矢印キーの取得
- function moveLeft(){
+function moveLeft(){
     if(canMove(-1, 0)){
-            puyoPair.x--;
+        puyoPair.x--;
+        seMove();
     }
     draw();
 }
 
 function moveRight(){
-     if(canMove(1, 0)){
+    if(canMove(1, 0)){
         puyoPair.x++;
+        seMove();
     }
     draw();
 }
 
 function moveUp() {
-     const oldDirection = puyoPair.direction;
+    const oldDirection = puyoPair.direction;
 
-     puyoPair.direction = (puyoPair.direction + 1) % 4;
+    puyoPair.direction = (puyoPair.direction + 1) % 4;
 
-     const sub = getSubPosition();
+    const sub = getSubPosition();
 
-     if (
-         sub.x < 0 ||
-         sub.x >= COLS ||
-         sub.y < 0 ||
-         sub.y >= TOTAL_ROWS ||
-         board[sub.y][sub.x] !== null
-        ) {
-           puyoPair.direction = oldDirection;
-        }
-        draw();
+    if (
+        sub.x < 0 ||
+        sub.x >= COLS ||
+        sub.y < 0 ||
+        sub.y >= TOTAL_ROWS ||
+        board[sub.y][sub.x] !== null
+    ) {
+        puyoPair.direction = oldDirection;
+    } else {
+        seRotate();
+    }
+
+    draw();
 }
 
 function moveDown(){
@@ -565,6 +631,8 @@ function findConnectedPuyos(startX, startY) {
 }
 //ぷよを消す関数
 function checkClear() {
+    
+
     let cleared = false;
 
     for (let y = 0; y < TOTAL_ROWS; y++) {
@@ -577,6 +645,8 @@ function checkClear() {
             const connected = findConnectedPuyos(x, y);
 
             if (connected.length >= 4) {
+
+                seClear();
 
                 score += connected.length * 10;
                 updateScore();
