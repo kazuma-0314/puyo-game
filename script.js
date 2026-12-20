@@ -136,7 +136,7 @@ function checkGameOver() {
         seGameOver();
 
         gameScreen.style.display = "none";
-        gameOverScreen.style.display = "block";
+        gameOverScreen.style.display = "flex";
     }
 }
 
