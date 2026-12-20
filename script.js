@@ -148,7 +148,7 @@ const startButton = document.getElementById("startButton");
 //タイトルに戻る処理
 titleButton.addEventListener("click", () => {
     gameOverScreen.style.display = "none";
-    titleScreen.style.display = "block";
+    titleScreen.style.display = "flex";
 });
 
 //ポーズ処理
