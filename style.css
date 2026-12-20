@@ -130,3 +130,20 @@ button:active {
         font-size: 22px;
     }
 }
+
+#titlescreen,
+#gameOverScreen{
+    min-hight: 80vh;
+    display: flex;
+    flex-direction: conlumn;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+
+
+
+
+
+
