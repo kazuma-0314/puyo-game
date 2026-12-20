@@ -131,18 +131,16 @@ button:active {
     }
 }
 /*タイトルゲームオーバー画面設定*/
-#titlescreen,
+#titleScreen,
 #gameOverScreen{
-    min-hight: 80vh;
+    min-height: 80vh;
     display: flex;
-    flex-direction: conlumn;
+    flex-direction: column;
     justify-content: center;
     align-items: center;
     text-align: center;
 }
 
 #gameOverScreen {
-
     display: none;
-
 }
