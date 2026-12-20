@@ -130,7 +130,7 @@ button:active {
         font-size: 22px;
     }
 }
-
+/*タイトルゲームオーバー画面設定*/
 #titlescreen,
 #gameOverScreen{
     min-hight: 80vh;
@@ -141,9 +141,8 @@ button:active {
     text-align: center;
 }
 
+#gameOverScreen {
 
+    display: none;
 
-
-
-
-
+}
